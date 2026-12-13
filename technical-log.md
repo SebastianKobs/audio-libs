@@ -8,6 +8,13 @@ Commits: the labels and their logs are in `.githooks/rule-based-commit-logging/l
 
 ---
 
+## 2026-12-13
+
+- `pending` TECHNICAL: **dsp/onsets, a new library: an onset envelope per band from one FFT a hop, the spectral flux of log levels, its local mean taken out and scaled to an rms of 1, and envelopes summed (`bandOnsets()`, `sumOf()`, `OnsetEnvelope`); the FFT `dsp/measures`' own;** a beat tracker for played music needs where notes start, the kick apart from the hi-hat; carried over from a tool that fitted one fixed grid, a band an FFT there. *(Source: Request)* Files: `dsp/onsets/`, `dsp/README.md`, `README.md`, `test/module-rules.js`
+- `pending` TECHNICAL: **dsp/beats, a new library: the tempo by the autocorrelation's best peak under a prior near 110 bpm, beats by dynamic programming against a local period from 6 s windows, and the one by the low band (`tempoOf()`, `trackBeats()`, `downbeatOf()`);** played music drifts, so one grid misses; a sketch of it, judged by ear on a played jazz-funk track, agrees with the library on 393 of 405 beats within 20 ms, the rest a fade-out the library drops. *(Source: Request)* Files: `dsp/beats/`, `dsp/README.md`, `README.md`, `test/module-rules.js`
+  - A window's own peak counts only 20% over its product at the whole's period: in a free ending near-equal peaks made the tempo jump 13%.
+  - The local autocorrelation is blurred over 3% of the period: a window holds about 9 beats, and a drummer ±15 ms off makes it a comb.
+
 ## 2026-11-27
 
 - `479592c` TECHNICAL: **midi/note-map, a new library: a note map as data for any sampler with articulations, instrument → articulation → variant (a hand, right, left or either, or a direction, up or down) → a MIDI note and a controller value to send with it (`NoteMapData`); a fallback at each level, an articulation to another, a variant to either, an instrument to another; a loader that checks a map at the edge with base/util's `fromData()`, refusing unknown fields, values outside 0 to 127, fallbacks to missing entries and loops, each loop once (`loadNoteMap()`); a lookup giving the note and the fallbacks it took (`NoteMap.lookup()`, `FoundNote`);** a performer asks for a sound by what it is, and each sampler's map says which note plays it, the nearest it has where it lacks one. No instrument's data in the library: a drum kit only as an example in its README and tests. *(Source: Request: the modules the Virtual Drummer's performer-libs will use)* Files: `midi/note-map/`, `midi/README.md`, `README.md`, `test/module-rules.js`, `technical-log.md`
