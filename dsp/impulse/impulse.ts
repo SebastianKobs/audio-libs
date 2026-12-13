@@ -8,7 +8,7 @@
 // two, a seed a side, whatever the length.
 
 import { seeded } from '../../base/util/index.ts';
-import { runBiquad, type Biquad } from '../filters/index.ts';
+import { biquadOf, runBiquad } from '../filters/index.ts';
 
 export interface ImpulseDesign {
   readonly decay: number; // s, the middle band down 60 dB: a reverb's time as the PCM-60 states it
@@ -46,7 +46,6 @@ export const IMPULSE_DEFAULTS: Required<Omit<ImpulseDesign, 'decay'>> = {
 
 const BUTTERWORTH_Q = Math.SQRT1_2;
 const FOURTH_ORDER_QS = [1 / (2 * Math.cos(Math.PI / 8)), 1 / (2 * Math.cos((3 * Math.PI) / 8))] as const;
-const HIGHEST_HZ_SHARE = 0.45; // of the sample rate: the bilinear transform's tan runs away toward Nyquist
 const FADE_SECONDS = 0.01;
 const SEED_RANGE = 2 ** 32;
 
@@ -180,17 +179,6 @@ function linkwitzRileyInPlace(
   const biquad = biquadOf(kind, hz, BUTTERWORTH_Q, sampleRate);
   runBiquad(samples, biquad, samples);
   runBiquad(samples, biquad, samples);
-}
-
-function biquadOf(kind: 'lowpass' | 'highpass', hz: number, q: number, sampleRate: number): Biquad {
-  const k = Math.tan((Math.PI * Math.min(hz, HIGHEST_HZ_SHARE * sampleRate)) / sampleRate);
-  const a0 = 1 + k / q + k * k;
-  const a1 = (2 * (k * k - 1)) / a0;
-  const a2 = (1 - k / q + k * k) / a0;
-  if (kind === 'lowpass') {
-    return { b0: (k * k) / a0, b1: (2 * k * k) / a0, b2: (k * k) / a0, a1, a2 };
-  }
-  return { b0: 1 / a0, b1: -2 / a0, b2: 1 / a0, a1, a2 };
 }
 
 // the PCM-60's path: a second-order highpass, a fourth-order lowpass

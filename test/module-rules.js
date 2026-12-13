@@ -77,7 +77,7 @@ export const LIBRARY_LAYOUT = Object.freeze({
     'base/params/': ['base/util/'],
     'dsp/loudness/': ['dsp/filters/'],
     'dsp/measures/': [],
-    'dsp/onsets/': ['dsp/measures/'],
+    'dsp/onsets/': ['dsp/filters/', 'dsp/measures/'],
     'dsp/beats/': ['dsp/onsets/'],
     'dsp/saturation/': [],
     'dsp/dynamics/': [],

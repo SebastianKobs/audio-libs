@@ -31,4 +31,4 @@ How it works:
 | `TempoOptions` | The tempo range searched, the prior's tempo and its spread in octaves (`tempo.ts`). |
 | `BeatOptions` | The tempo's options, the penalty's tightness, the window in seconds and how far a local period may stray (`tracker.ts`). |
 
-Tests: `test/beats.test.js`, the tempo of pulses and of beats with 8ths between, a steady beat, a drift from 88 to 100 bpm played ±15 ms off, loud pushes before the beat, a stretch with no clear pulse, silence, and the one in bars of 4 and 3.
+Tests: `test/beats.test.js`, the tempo of pulses and of beats with 8ths between, a steady beat, a drift from 88 to 100 bpm played ±15 ms off, loud pushes before the beat, a stretch with no clear pulse, silence, and the one in bars of 4 and 3. `test/records.test.js`, a worn record's beats, its crackle and rumble taken out first.

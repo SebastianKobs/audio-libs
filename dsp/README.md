@@ -19,4 +19,4 @@ Signal processing on sample arrays, free of any audio API. Part of [the librarie
 - [`circuits/`](circuits/README.md): analog circuits modeled from their parts, starting with a transistor.
 - [`modal/`](modal/README.md): objects that ring in their modes, and the contacts between them.
 
-Reads: `base/util/` alone, for `impulse/`'s seeded random, and in `grains/`'s tests. Inside the group, `loudness/`, `impulse/` and `true-peak/` read `filters/`; `impulse/` reads `measures/` and `true-peak/` reads `loudness/`, both in their tests. `onsets/` reads `measures/`, for its FFT, and `beats/` reads `onsets/`.
+Reads: `base/util/` alone, for `impulse/`'s seeded random, and in `grains/`'s tests. Inside the group, `loudness/`, `impulse/` and `true-peak/` read `filters/`; `impulse/` reads `measures/` and `true-peak/` reads `loudness/`, both in their tests. `onsets/` reads `measures/`, for its FFT, and `filters/`, for its rumble and click filters; `beats/` reads `onsets/`.

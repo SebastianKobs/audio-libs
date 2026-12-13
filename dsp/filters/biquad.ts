@@ -11,6 +11,21 @@ export interface Biquad {
   readonly a2: number;
 }
 
+const HIGHEST_HZ_SHARE = 0.45; // of the sample rate: the bilinear transform's tan runs away toward Nyquist
+
+// a second-order lowpass or highpass at a cutoff in Hz, by the bilinear transform of the analog
+// filter; a q of √½ is Butterworth, flat to the cutoff and -3 dB there
+export function biquadOf(kind: 'lowpass' | 'highpass', hz: number, q: number, sampleRate: number): Biquad {
+  const k = Math.tan((Math.PI * Math.min(hz, HIGHEST_HZ_SHARE * sampleRate)) / sampleRate);
+  const a0 = 1 + k / q + k * k;
+  const a1 = (2 * (k * k - 1)) / a0;
+  const a2 = (1 - k / q + k * k) / a0;
+  if (kind === 'lowpass') {
+    return { b0: (k * k) / a0, b1: (2 * k * k) / a0, b2: (k * k) / a0, a1, a2 };
+  }
+  return { b0: 1 / a0, b1: -2 / a0, b2: 1 / a0, a1, a2 };
+}
+
 // the filtered samples, in `output` where one is handed in, else in a new array
 // the same array as the input filters in place: each x is read before its y is written
 export function runBiquad(
