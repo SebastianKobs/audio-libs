@@ -58,6 +58,53 @@ test("the tempo of beats with 8ths between at half their height: the beats', not
   assert.ok(Math.abs(bpm - 80) <= 1, `${bpm} bpm`);
 });
 
+// a pattern that repeats every half bar and hardly from beat to beat: hits on the 16ths 0, 3, 8 and 11
+function halfBarPattern(seconds, bpm) {
+  const pulses = [];
+  const sixteenth = 15 / bpm;
+  for (let bar = 0.5; bar < seconds - 3; bar += 16 * sixteenth) {
+    for (const [place, height] of [
+      [0, 1],
+      [3, 0.9],
+      [8, 1],
+      [11, 0.9],
+    ]) {
+      pulses.push([bar + place * sixteenth, height]);
+    }
+  }
+  return pulses;
+}
+
+test('a pattern that repeats by the half bar, not by the beat: the beat its bars hold, 99 bpm', () => {
+  const bpm = tempoOf(envelopeOf(90, halfBarPattern(90, 99)));
+  assert.ok(Math.abs(bpm - 99) <= 1, `${bpm} bpm`);
+});
+
+test('beats of a pattern that repeats by the half bar: steady, none off the period by over 3%', () => {
+  const beats = trackBeats(envelopeOf(90, halfBarPattern(90, 99)));
+  const gaps = beats.slice(1).map((beat, i) => beat - beats[i]);
+  assert.ok(gaps.length > 130, `${gaps.length} gaps`);
+  assert.deepEqual(
+    gaps.filter((gap) => Math.abs((gap * 99) / 60 - 1) > 0.03),
+    [],
+  );
+});
+
+test('a passage whose hits repeat off the beat, its bars the same: the beats hold their period', () => {
+  const extra = [];
+  for (let bar = 0.5 + (240 / 99) * 12; bar < 50; bar += 240 / 99) {
+    for (const place of [0, 4.6, 9.2, 13.8]) {
+      extra.push([bar + (place * 15) / 99, 0.9]);
+    }
+  }
+  const beats = trackBeats(envelopeOf(90, [...halfBarPattern(90, 99), ...extra]));
+  const gaps = beats.slice(1).map((beat, i) => beat - beats[i]);
+  assert.deepEqual(
+    gaps.filter((gap) => Math.abs((gap * 99) / 60 - 1) > 0.1),
+    [],
+  );
+});
+
 test('beats at a steady 100 bpm: one a pulse, each within 10 ms', () => {
   const truth = beatTimes(60, () => 100);
   const tracked = trackBeats(
@@ -103,6 +150,35 @@ test('the one: the phase of the bar whose beats carry the most low band', () => 
   const beats = beatTimes(30, () => 100);
   const kicks = beats.map((at, i) => [at, (i - 2) % 4 === 0 ? 1 : 0.3]);
   assert.equal(downbeatOf(beats, envelopeOf(30, kicks)), 2);
+});
+
+test('a snare with more low band than the kick, on 2 and 4: the one is the kick, not the snare', () => {
+  const beats = beatTimes(30, () => 100);
+  const lows = beats.map((at, i) => [at, [0.7, 0.8, 0.5, 1][i % 4]]);
+  const snares = beats.map((at, i) => [at, i % 2 === 1 ? 1 : 0.2]);
+  assert.equal(downbeatOf(beats, envelopeOf(30, lows)), 3);
+  assert.equal(downbeatOf(beats, envelopeOf(30, lows), 4, envelopeOf(30, snares)), 0);
+});
+
+test('hits as loud on every beat are no backbeat: the most low band stays the one', () => {
+  const beats = beatTimes(30, () => 100);
+  const lows = beats.map((at, i) => [at, [0.7, 0.8, 0.5, 1][i % 4]]);
+  const even = beats.map((at, i) => [at, i % 2 === 1 ? 1 : 0.8]);
+  assert.equal(downbeatOf(beats, envelopeOf(30, lows), 4, envelopeOf(30, even)), 3);
+});
+
+test('a kick that lands in two hits 15 ms apart outweighs one a little higher', () => {
+  const beats = beatTimes(30, () => 100);
+  const lows = beats.flatMap((at, i) => {
+    if (i % 4 === 2) {
+      return [
+        [at - 0.0075, 0.9],
+        [at + 0.0075, 0.9],
+      ];
+    }
+    return [[at, i % 4 === 0 ? 1 : 0.2]];
+  });
+  assert.equal(downbeatOf(beats, envelopeOf(30, lows)), 2);
 });
 
 test('the one in a bar of 3: the phase whose beats carry the most low band', () => {

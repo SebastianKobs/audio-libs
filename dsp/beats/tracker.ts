@@ -3,7 +3,7 @@
 // for a gap that differs from the local period (Ellis 2007). The best chain is the beats.
 // The local period comes from short windows, so a band that speeds up is followed.
 import type { OnsetEnvelope } from '../onsets/index.ts';
-import { autocorrelation, bestPeak, periodOf, type TempoOptions } from './tempo.ts';
+import { bestPeak, periodOf, repeats, type TempoOptions } from './tempo.ts';
 
 export type BeatOptions = TempoOptions & {
   // how hard a gap off the local period is punished: higher holds the tempo steadier
@@ -56,9 +56,7 @@ function localPeriods(envelope: OnsetEnvelope, period: number, options: BeatOpti
   for (let center = 0; center < values.length; center += step) {
     const from = Math.max(0, center - step);
     const to = Math.min(values.length, center + step);
-    windows.push(
-      to - from > 2 * wide[1] ? clearPeak(blurred(autocorrelation(values, from, to, wide), near, blur)) : period,
-    );
+    windows.push(to - from > 2 * wide[1] ? clearPeak(blurred(repeats(values, from, to, wide), near, blur)) : period);
   }
   // the window's own peak, where it stands clearly over its product at the whole's period
   function clearPeak(products: Float64Array): number {
