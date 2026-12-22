@@ -157,14 +157,14 @@ test('a snare with more low band than the kick, on 2 and 4: the one is the kick,
   const lows = beats.map((at, i) => [at, [0.7, 0.8, 0.5, 1][i % 4]]);
   const snares = beats.map((at, i) => [at, i % 2 === 1 ? 1 : 0.2]);
   assert.equal(downbeatOf(beats, envelopeOf(30, lows)), 3);
-  assert.equal(downbeatOf(beats, envelopeOf(30, lows), 4, envelopeOf(30, snares)), 0);
+  assert.equal(downbeatOf(beats, envelopeOf(30, lows), 4, { snare: envelopeOf(30, snares) }), 0);
 });
 
 test('hits as loud on every beat are no backbeat: the most low band stays the one', () => {
   const beats = beatTimes(30, () => 100);
   const lows = beats.map((at, i) => [at, [0.7, 0.8, 0.5, 1][i % 4]]);
   const even = beats.map((at, i) => [at, i % 2 === 1 ? 1 : 0.8]);
-  assert.equal(downbeatOf(beats, envelopeOf(30, lows), 4, envelopeOf(30, even)), 3);
+  assert.equal(downbeatOf(beats, envelopeOf(30, lows), 4, { snare: envelopeOf(30, even) }), 3);
 });
 
 test('a kick that lands in two hits 15 ms apart outweighs one a little higher', () => {
@@ -179,6 +179,27 @@ test('a kick that lands in two hits 15 ms apart outweighs one a little higher', 
     return [[at, i % 4 === 0 ? 1 : 0.2]];
   });
   assert.equal(downbeatOf(beats, envelopeOf(30, lows)), 2);
+});
+
+test('beside a backbeat, the one is the beat with the loudest bass, not the one where it rises the most', () => {
+  const beats = beatTimes(30, () => 100);
+  const low = envelopeOf(
+    30,
+    beats.map((at, i) => [at, [0.7, 0.2, 1, 0.2][i % 4]]),
+  );
+  const snare = envelopeOf(
+    30,
+    beats.map((at, i) => [at, i % 2 === 1 ? 1 : 0.2]),
+  );
+  const even = envelopeOf(
+    30,
+    beats.map((at) => [at, 1]),
+  );
+  // in dB: the two and the four louder still, as a snare over a held bass
+  const bassAt = (at) => [-20, -10, -27, -10][beats.indexOf(at) % 4];
+  assert.equal(downbeatOf(beats, low, 4, { snare }), 2);
+  assert.equal(downbeatOf(beats, low, 4, { snare, bassAt }), 0);
+  assert.equal(downbeatOf(beats, low, 4, { snare: even, bassAt }), 2); // no backbeat: a held bass tells nothing
 });
 
 test('the one in a bar of 3: the phase whose beats carry the most low band', () => {
