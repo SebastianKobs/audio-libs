@@ -10,8 +10,8 @@ Commits: the labels and their logs are in `.githooks/rule-based-commit-logging/l
 
 ## 2026-12-22
 
-- `pending` TECHNICAL: **dsp/beats: the beat period read from the repeats a beat, a half bar and a bar apart;** a syncopated groove at 99 bpm hardly repeats from one beat to the next, so a chance peak at 126 bpm won. *(Source: Request, 2026-12-22)* Files: `dsp/beats/tempo.ts`, `dsp/beats/tracker.ts`, `dsp/beats/test/beats.test.js`, `dsp/beats/README.md`, `technical-log.md`
-- `pending` TECHNICAL: **dsp/beats: `downbeatOf()` takes the snare's band and leaves out the beats of a clear backbeat, and reads the low band's mean around a beat, not its peak;** a snare with more low band than the kick was taken as the one. *(Source: Request, 2026-12-22)* Files: `dsp/beats/downbeat.ts`, `dsp/beats/test/beats.test.js`, `dsp/beats/README.md`, `technical-log.md`
+- `4097f77` TECHNICAL: **dsp/beats: the beat period read from the repeats a beat, a half bar and a bar apart;** a syncopated groove at 99 bpm hardly repeats from one beat to the next, so a chance peak at 126 bpm won. *(Source: Request, 2026-12-22)* Files: `dsp/beats/tempo.ts`, `dsp/beats/tracker.ts`, `dsp/beats/test/beats.test.js`, `dsp/beats/README.md`, `technical-log.md`
+- `4097f77` TECHNICAL: **dsp/beats: `downbeatOf()` takes the snare's band and leaves out the beats of a clear backbeat, and reads the low band's mean around a beat, not its peak;** a snare with more low band than the kick was taken as the one. *(Source: Request, 2026-12-22)* Files: `dsp/beats/downbeat.ts`, `dsp/beats/test/beats.test.js`, `dsp/beats/README.md`, `technical-log.md`
 - `c86c4c8` TECHNICAL: **dsp/onsets: `bandOnsets()` reports its progress: an optional `onProgress(share)`, from 0 to 1, called every 512 frames as the spectra are taken;** they take 91% of tracking a 4-minute track's beats, about 6 s, and a page couldn't tell how far it was; left out, nothing changes. *(Source: Request)* Files: `dsp/onsets/onsets.ts`, `dsp/onsets/README.md`, `dsp/onsets/test/onsets.test.js`
 
 ## 2026-12-13
