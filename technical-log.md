@@ -10,7 +10,7 @@ Commits: the labels and their logs are in `.githooks/rule-based-commit-logging/l
 
 ## 2026-12-22
 
-- `pending` TECHNICAL: **dsp/onsets: `bandOnsets()` reports its progress: an optional `onProgress(share)`, from 0 to 1, called every 512 frames as the spectra are taken;** they take 91% of tracking a 4-minute track's beats, about 6 s, and a page couldn't tell how far it was; left out, nothing changes. *(Source: Request)* Files: `dsp/onsets/onsets.ts`, `dsp/onsets/README.md`, `dsp/onsets/test/onsets.test.js`
+- `c86c4c8` TECHNICAL: **dsp/onsets: `bandOnsets()` reports its progress: an optional `onProgress(share)`, from 0 to 1, called every 512 frames as the spectra are taken;** they take 91% of tracking a 4-minute track's beats, about 6 s, and a page couldn't tell how far it was; left out, nothing changes. *(Source: Request)* Files: `dsp/onsets/onsets.ts`, `dsp/onsets/README.md`, `dsp/onsets/test/onsets.test.js`
 
 ## 2026-12-13
 
