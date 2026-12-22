@@ -8,6 +8,10 @@ Commits: the labels and their logs are in `.githooks/rule-based-commit-logging/l
 
 ---
 
+## 2026-12-22
+
+- `pending` TECHNICAL: **dsp/onsets: `bandOnsets()` reports its progress: an optional `onProgress(share)`, from 0 to 1, called every 512 frames as the spectra are taken;** they take 91% of tracking a 4-minute track's beats, about 6 s, and a page couldn't tell how far it was; left out, nothing changes. *(Source: Request)* Files: `dsp/onsets/onsets.ts`, `dsp/onsets/README.md`, `dsp/onsets/test/onsets.test.js`
+
 ## 2026-12-13
 
 - `a6a504f` TECHNICAL: **dsp/filters: a second-order lowpass's or highpass's coefficients at a cutoff and a q (`biquadOf()`), moved down from `dsp/impulse`, which calls it there unchanged;** the onsets' rumble and click filters need the same highpass, and reuse comes first; the impulses designed before and after are the same to the bit. *(Source: Request)* Files: `dsp/filters/`, `dsp/impulse/impulse.ts`

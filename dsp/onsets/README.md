@@ -16,12 +16,12 @@ const firstFrameAt = all.startSeconds; // frame i stands at startSeconds + i × 
 
 | Export | What it does |
 |---|---|
-| `bandOnsets()` | Each band's onset envelope from mono samples at a sample rate, in the order of the bands; the window, the hop, the lag of the rise and the reach of the local mean as options (`onsets.ts`). |
+| `bandOnsets()` | Each band's onset envelope from mono samples at a sample rate, in the order of the bands; the window, the hop, the lag of the rise and the reach of the local mean as options, and a callback for the progress (`onsets.ts`). |
 | `sumOf()` | Envelopes of one signal summed, scaled to an rms of 1 again (`onsets.ts`). |
 | `withoutRumble()` | The samples under a Butterworth highpass at 30 Hz, a new array (`vinyl.ts`). |
 | `withoutClicks()` | The samples with each click bridged by a straight line, a new array: a run up to 2 ms over 8 times the median level above 6 kHz, not within 10 ms after a longer run, a hit's decay (`vinyl.ts`). |
 | `Band` | A band, its low and its high edge in Hz (`onsets.ts`). |
 | `OnsetEnvelope` | A value a hop, never below 0, with the seconds from one frame to the next and the first frame's time, its window's center (`onsets.ts`). |
-| `OnsetOptions` | The window's size and the hop in samples, the lag and the reach in frames (`onsets.ts`). |
+| `OnsetOptions` | The window's size and the hop in samples, the lag and the reach in frames; `onProgress`, called with the share of the spectra taken, from 0 to 1 (`onsets.ts`). |
 
-Tests: `test/onsets.test.js`, clicks at uneven times peaking within 10 ms, a kick in the low band and a hi-hat in the high, an rms of 1 at any loudness, no value below 0, silence as zeros, a steady tone's start and nothing after it, the hops' times, and the sum. `test/vinyl.test.js`, rumble at 10 Hz 19 dB down, clicks of 1 to 60 samples gone and nothing else changed, music with drums and a burst over 2 ms left as they were, and silence.
+Tests: `test/onsets.test.js`, clicks at uneven times peaking within 10 ms, a kick in the low band and a hi-hat in the high, an rms of 1 at any loudness, no value below 0, silence as zeros, a steady tone's start and nothing after it, the hops' times, the progress rising from 0 to 1, and the sum. `test/vinyl.test.js`, rumble at 10 Hz 19 dB down, clicks of 1 to 60 samples gone and nothing else changed, music with drums and a burst over 2 ms left as they were, and silence.

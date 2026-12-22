@@ -20,6 +20,8 @@ export type OnsetOptions = {
   readonly lag?: number;
   // the frames each side the local mean is taken over, the floor the curve stands on
   readonly reach?: number;
+  // called with the share of the spectra taken, from 0 to 1: they take most of the time
+  readonly onProgress?: (share: number) => void;
 };
 
 const SIZE = 1024;
@@ -29,6 +31,8 @@ const LAG = 4;
 const REACH = 200;
 // a bin's level: log(1 + GAIN × magnitude), so quiet bins count and loud ones don't swamp
 const GAIN = 1000;
+// the frames from one progress report to the next: about 1.5 s of sound at 44.1 kHz, some 30 ms of work
+const REPORT_EVERY = 512;
 
 // each band's onset envelope, in the order of `bands`
 export function bandOnsets(
@@ -41,7 +45,7 @@ export function bandOnsets(
   const hop = options.hop ?? HOP;
   const lag = options.lag ?? LAG;
   const reach = options.reach ?? REACH;
-  const levels = levelsOf(samples, size, hop);
+  const levels = levelsOf(samples, size, hop, options.onProgress);
   const shape = { hopSeconds: hop / sampleRate, startSeconds: size / 2 / sampleRate };
   return bands.map((band) => {
     const low = Math.ceil((band[0] * size) / sampleRate);
@@ -52,13 +56,21 @@ export function bandOnsets(
 }
 
 // each frame's log level per bin up to Nyquist, under a Hann window
-function levelsOf(samples: Float32Array, size: number, hop: number): Float64Array[] {
+function levelsOf(
+  samples: Float32Array,
+  size: number,
+  hop: number,
+  onProgress?: (share: number) => void,
+): Float64Array[] {
   const frames = Math.max(0, Math.floor((samples.length - size) / hop));
   const window = Float64Array.from({ length: size }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / size));
   const real = new Float64Array(size);
   const imaginary = new Float64Array(size);
   const levels: Float64Array[] = [];
   for (let frame = 0; frame < frames; frame++) {
+    if (frame % REPORT_EVERY === 0) {
+      onProgress?.(frame / frames);
+    }
     for (let i = 0; i < size; i++) {
       real[i] = samples[frame * hop + i]! * window[i]!;
       imaginary[i] = 0;
@@ -70,6 +82,7 @@ function levelsOf(samples: Float32Array, size: number, hop: number): Float64Arra
     }
     levels.push(level);
   }
+  onProgress?.(1);
   return levels;
 }
 

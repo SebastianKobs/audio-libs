@@ -121,6 +121,27 @@ test('the hops: a frame every 128 samples, the first at half a 1024-sample windo
   near(envelope.startSeconds, 512 / RATE, 'start');
 });
 
+test('progress: shares from 0 to 1, rising, several a second of work, and the envelope the same', () => {
+  const samples = signal(12, [[1, 3000, 0.004]]);
+  const shares = [];
+  const [reported] = bandOnsets(samples, RATE, [BROAD], { onProgress: (share) => shares.push(share) });
+  const [silent] = bandOnsets(samples, RATE, [BROAD]);
+  assert.equal(shares[0], 0);
+  assert.equal(shares.at(-1), 1);
+  assert.ok(shares.length > 5, `${shares.length} reports in 12 s of sound`);
+  assert.ok(
+    shares.every((share, i) => i === 0 || share > shares[i - 1]),
+    shares.join(' '),
+  );
+  assert.deepEqual(reported, silent);
+});
+
+test('progress: a signal shorter than the window is done at once', () => {
+  const shares = [];
+  bandOnsets(new Float32Array(100), RATE, [BROAD], { onProgress: (share) => shares.push(share) });
+  assert.deepEqual(shares, [1]);
+});
+
 test("the sum of envelopes: its rms 1, its frames and times the bands'", () => {
   const [low, high] = bandOnsets(
     signal(3, [
